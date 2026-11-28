@@ -105,7 +105,11 @@
                         <div class="relative">
                             <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
                             <input type="password" id="login-password" required placeholder="••••••••"
-                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            <button type="button" data-toggle-pw="login-password" aria-label="パスワードの表示切り替え"
+                                class="absolute right-3 top-2.5 p-0.5 text-slate-400 hover:text-slate-600 transition">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
                         </div>
                     </div>
                     <button type="submit" id="login-submit-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
@@ -152,7 +156,11 @@
                         <div class="relative">
                             <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
                             <input type="password" id="reg-password" required minlength="6" placeholder="自分で決めたパスワード（6文字以上）"
-                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            <button type="button" data-toggle-pw="reg-password" aria-label="パスワードの表示切り替え"
+                                class="absolute right-3 top-2.5 p-0.5 text-slate-400 hover:text-slate-600 transition">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
                         </div>
                         <p class="text-[11px] text-indigo-600 font-medium mt-1">※この掲示板専用の新しいパスワードを自分で作って入力してください（6文字以上）</p>
                     </div>
@@ -291,7 +299,7 @@
                     </h3>
                     <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
                         <li>• 承認済み部員なら誰でも新しい掲示板を作れます。</li>
-                        <li>• 不適切な投稿や掲示板は管理者が削除します。</li>
+                        <li>• 掲示板の閲覧パスワードは後から設定・変更できます。</li>
                         <li>• 鍵付き掲示板のパスワードは関係者以外には秘密にしましょう。</li>
                     </ul>
                 </div>
@@ -314,8 +322,14 @@
                     <p class="text-xs text-slate-500 mb-6 max-w-md mx-auto">特定の班や企画メンバーのみ閲覧可能です。作成者または管理者から共有されたパスワードを入力してください。</p>
                     
                     <form id="unlock-board-form" class="max-w-xs mx-auto space-y-3">
-                        <input type="password" id="board-unlock-input" required placeholder="閲覧パスワードを入力"
-                            class="w-full px-4 py-2.5 text-center bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <div class="relative">
+                            <input type="password" id="board-unlock-input" required placeholder="閲覧パスワードを入力"
+                                class="w-full px-10 py-2.5 text-center bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <button type="button" data-toggle-pw="board-unlock-input" aria-label="パスワードの表示切り替え"
+                                class="absolute right-3 top-2.5 p-0.5 text-slate-400 hover:text-slate-600 transition">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                         <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm shadow-sm transition">
                             ロックを解除して閲覧する
                         </button>
@@ -454,14 +468,61 @@
                         <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-500"></i>
                         閲覧パスワード設定（任意）
                     </label>
-                    <input type="text" id="new-board-password" placeholder="空欄ならパスワードなしで部員全員が閲覧可能"
-                        class="w-full px-3.5 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <p class="text-[11px] text-slate-500 mt-1">※不適切な掲示板が作成された場合は、管理者（部長・顧問）によって削除されることがあります。</p>
+                    <div class="relative">
+                        <input type="password" id="new-board-password" placeholder="空欄ならパスワードなしで部員全員が閲覧可能"
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="button" data-toggle-pw="new-board-password" aria-label="パスワードの表示切り替え"
+                            class="absolute right-3 top-2.5 p-0.5 text-amber-600/70 hover:text-amber-800 transition">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">※パスワードは作成後でも設定・変更・解除が可能です。</p>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" data-close-modal="create-board-modal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
                     <button type="submit" id="create-board-submit-btn" class="px-5 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">作成する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル2-B：掲示板パスワード設定・変更モーダル
+         ========================================== -->
+    <div id="board-password-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="p-5 bg-amber-500 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-base">掲示板の閲覧パスワード設定</h3>
+                </div>
+                <button type="button" data-close-modal="board-password-modal" class="p-1.5 rounded-lg hover:bg-amber-600 text-amber-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="board-password-form" class="p-6 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
+                    <p class="font-bold mb-1" id="edit-board-pw-title">対象掲示板</p>
+                    <p>パスワードを設定すると、入力した部員だけがこの掲示板を閲覧・投稿できるようになります。<strong>空欄にして保存するとパスワードを解除（全員公開）</strong>できます。</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">新しい閲覧パスワード（空欄で解除）</label>
+                    <div class="relative">
+                        <input type="password" id="edit-board-password-input" placeholder="例：fes2026（空欄なら全員公開）"
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="button" data-toggle-pw="edit-board-password-input" aria-label="パスワードの表示切り替え"
+                            class="absolute right-3 top-2.5 p-0.5 text-slate-400 hover:text-slate-600 transition">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="board-password-modal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
+                    <button type="submit" id="save-board-pw-btn" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-white hover:bg-amber-600 shadow-sm">設定を保存する</button>
                 </div>
             </form>
         </div>
@@ -588,7 +649,7 @@
 
         // ユーザーのFirebaseプロジェクト設定
         const firebaseConfig = {
-            apiKey: "AIzaSyAFg7pr0UHRO7bucnbAY3B5cWmJ1HkkkFQ",
+            apiKey: "AIzaSyAFg7prOUHRO7bucnbAY3B5cWmJ1HkkkFQ",
             authDomain: "tkwrikabu-bbs.firebaseapp.com",
             projectId: "tkwrikabu-bbs",
             storageBucket: "tkwrikabu-bbs.firebasestorage.app",
@@ -621,6 +682,30 @@
 
         // 初期化時にアイコン描画
         lucide.createIcons();
+
+        // --- パスワード表示/非表示切り替え共通処理 ---
+        document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-toggle-pw');
+                const input = document.getElementById(targetId);
+                if (!input) return;
+
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                btn.innerHTML = `<i data-lucide="${isPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            });
+        });
+
+        // パスワード入力欄を閉じたときに初期状態（type="password"）へ戻すヘルパー
+        function resetPasswordFieldVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const btn = document.querySelector(`[data-toggle-pw="${inputId}"]`);
+            if (input) input.type = 'password';
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i>`;
+            }
+        }
 
         // --- UIユーティリティ ---
         function showToast(message, type = 'info') {
@@ -775,6 +860,7 @@
 
             try {
                 await signInWithEmailAndPassword(auth, email, password);
+                resetPasswordFieldVisibility('login-password');
                 showToast('ログインしました！', 'success');
             } catch (error) {
                 console.error(error);
@@ -803,15 +889,12 @@
             btn.textContent = '登録処理中...';
 
             try {
-                // 既存のusersコレクションが空かどうかを確認（最初の登録者判定）
                 const existingUsersSnap = await getDocs(query(collection(db, 'users'), limit(1)));
                 const isFirstUser = existingUsersSnap.empty;
 
-                // Firebase Auth にユーザー作成
                 const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 const uid = userCredential.user.uid;
 
-                // Firestore users/{uid} ドキュメント作成
                 const userData = {
                     uid: uid,
                     email: email,
@@ -826,7 +909,6 @@
 
                 await setDoc(doc(db, 'users', uid), userData);
 
-                // 最初の登録者の場合、初期掲示板が存在しなければ自動生成
                 if (isFirstUser) {
                     const existingBoardsSnap = await getDocs(query(collection(db, 'boards'), limit(1)));
                     if (existingBoardsSnap.empty) {
@@ -873,6 +955,7 @@
                 }
 
                 e.target.reset();
+                resetPasswordFieldVisibility('reg-password');
             } catch (error) {
                 console.error(error);
                 showToast(translateAuthError(error.code), 'error');
@@ -927,11 +1010,9 @@
             document.getElementById('auth-view').classList.add('hidden');
             document.getElementById('main-view').classList.remove('hidden');
 
-            // 自分自身のユーザードキュメントをリアルタイム監視
             const userDocRef = doc(db, 'users', firebaseUser.uid);
             unsubscribeUserDoc = onSnapshot(userDocRef, async (docSnap) => {
                 if (!docSnap.exists()) {
-                    // 万が一ドキュメント未作成だった場合のフォールバック
                     const fallbackUser = {
                         uid: firebaseUser.uid,
                         email: firebaseUser.email || '',
@@ -951,7 +1032,6 @@
                 const prevRole = currentUserProfile?.role;
                 currentUserProfile = { id: docSnap.id, ...docSnap.data() };
 
-                // ステータスや権限が変わったらデータ購読を再構成
                 if (prevStatus !== currentUserProfile.status || prevRole !== currentUserProfile.role) {
                     setupWorkspaceListeners();
                 }
@@ -973,7 +1053,6 @@
                 return;
             }
 
-            // 1. 管理者なら全ユーザー一覧をリアルタイム監視
             if (currentUserProfile.role === 'admin') {
                 const usersQuery = query(collection(db, 'users'), orderBy('createdAt', 'desc'));
                 unsubscribeUsersCol = onSnapshot(usersQuery, (snapshot) => {
@@ -985,12 +1064,10 @@
                 });
             }
 
-            // 2. 掲示板一覧をリアルタイム監視
             const boardsQuery = query(collection(db, 'boards'), orderBy('createdAt', 'asc'));
             unsubscribeBoardsCol = onSnapshot(boardsQuery, (snapshot) => {
                 allBoards = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 
-                // 管理者は全ての鍵付き掲示板を自動解除
                 if (currentUserProfile.role === 'admin') {
                     allBoards.forEach(b => unlockedBoardIds.add(b.id));
                 }
@@ -1006,7 +1083,6 @@
                 lucide.createIcons();
             });
 
-            // 3. 投稿一覧をリアルタイム監視
             const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'asc'));
             unsubscribePostsCol = onSnapshot(postsQuery, (snapshot) => {
                 allPosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1038,7 +1114,6 @@
                 statusEl.className = 'text-[10px] font-bold text-red-600 mt-0.5';
             }
 
-            // 管理者ボタン表示制御
             const adminBtn = document.getElementById('admin-panel-btn');
             if (currentUserProfile.role === 'admin' && currentUserProfile.status === 'approved') {
                 adminBtn.classList.remove('hidden');
@@ -1046,7 +1121,6 @@
                 adminBtn.classList.add('hidden');
             }
 
-            // 画面切り替え
             const pendingView = document.getElementById('pending-lock-view');
             const rejectedView = document.getElementById('rejected-lock-view');
             const workspaceView = document.getElementById('approved-workspace');
@@ -1096,7 +1170,6 @@
                 const boardPosts = allPosts.filter(p => p.boardId === board.id);
                 const postCount = boardPosts.length;
 
-                // 現在のユーザーにとって未読の投稿があるか判定
                 const hasUnreadPosts = boardPosts.some(p => !(p.readBy || []).includes(currentUserProfile.uid));
 
                 const btn = document.createElement('button');
@@ -1133,7 +1206,7 @@
             });
         }
 
-        // --- 右メインエリア：選択中の掲示板と投稿描画（LINE風自動既読＆既読数表示） ---
+        // --- 右メインエリア：選択中の掲示板と投稿描画 ---
         function renderCurrentBoard() {
             const headerEl = document.getElementById('board-header');
             const lockScreen = document.getElementById('board-lock-screen');
@@ -1150,7 +1223,10 @@
             if (!board) return;
 
             const isLocked = Boolean(board.password) && !unlockedBoardIds.has(board.id);
-            const canDeleteBoard = currentUserProfile.role === 'admin' && !board.isDefault;
+            const isCreator = board.creatorId === currentUserProfile.uid;
+            const isAdmin = currentUserProfile.role === 'admin';
+            const canEditBoardPassword = isAdmin || isCreator;
+            const canDeleteBoard = isAdmin && !board.isDefault;
 
             headerEl.innerHTML = `
                 <div class="flex flex-wrap items-start justify-between gap-4">
@@ -1166,12 +1242,18 @@
                         <h1 class="text-xl font-bold text-slate-800">${board.password ? '🔒 ' : ''}${escapeHtml(board.title)}</h1>
                         <p class="text-xs text-slate-500 mt-1">${escapeHtml(board.description)}</p>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        ${currentUserProfile.role === 'admin' && board.password ? `
+                    <div class="flex items-center gap-2 flex-wrap shrink-0">
+                        ${(isAdmin || isCreator) && board.password ? `
                             <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-right">
-                                <span class="text-[10px] font-bold text-amber-700 block">閲覧パスワード</span>
+                                <span class="text-[10px] font-bold text-amber-700 block">現在のパスワード</span>
                                 <code class="text-xs font-bold text-amber-900 select-all">${escapeHtml(board.password)}</code>
                             </div>
+                        ` : ''}
+                        ${canEditBoardPassword ? `
+                            <button type="button" id="edit-board-pw-btn" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5" title="閲覧パスワードを設定・変更・解除">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                                <span>パスワード設定</span>
+                            </button>
                         ` : ''}
                         ${canDeleteBoard ? `
                             <button type="button" id="delete-board-btn" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition flex items-center gap-1" title="不適切な掲示板を削除">
@@ -1182,6 +1264,11 @@
                     </div>
                 </div>
             `;
+
+            const editPwBtn = document.getElementById('edit-board-pw-btn');
+            if (editPwBtn) {
+                editPwBtn.onclick = () => openBoardPasswordModal(board);
+            }
 
             const delBoardBtn = document.getElementById('delete-board-btn');
             if (delBoardBtn) {
@@ -1197,7 +1284,6 @@
                 contentArea.classList.remove('hidden');
             }
 
-            // 投稿一覧描画（新しい順）
             const postsListEl = document.getElementById('posts-list');
             const boardPosts = allPosts.filter(p => p.boardId === board.id).slice().reverse();
 
@@ -1217,7 +1303,6 @@
                 const readByArray = Array.isArray(post.readBy) ? post.readBy : [];
                 const wasUnreadForMe = !readByArray.includes(currentUserProfile.uid);
 
-                // LINEのような自動既読処理（画面に表示された瞬間にFirestoreへ自分のUIDを追加）
                 if (wasUnreadForMe) {
                     updateDoc(doc(db, 'posts', post.id), {
                         readBy: arrayUnion(currentUserProfile.uid)
@@ -1321,7 +1406,6 @@
                 postsListEl.appendChild(card);
             });
 
-            // 投稿削除イベントバインド
             postsListEl.querySelectorAll('[data-delete-post]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const postId = btn.getAttribute('data-delete-post');
@@ -1337,7 +1421,6 @@
                 });
             });
 
-            // 返信削除イベントバインド
             postsListEl.querySelectorAll('[data-del-reply-post]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const postId = btn.getAttribute('data-del-reply-post');
@@ -1357,7 +1440,6 @@
                 });
             });
 
-            // 返信送信イベントバインド
             postsListEl.querySelectorAll('[data-reply-form]').forEach(form => {
                 form.addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -1398,6 +1480,50 @@
             });
         }
 
+        // --- 既存掲示板のパスワード設定・変更・解除モーダル ---
+        function openBoardPasswordModal(board) {
+            if (!board) return;
+            document.getElementById('edit-board-pw-title').textContent = `対象掲示板：${board.title}`;
+            const pwInput = document.getElementById('edit-board-password-input');
+            pwInput.value = board.password || '';
+            resetPasswordFieldVisibility('edit-board-password-input');
+            openModal('board-password-modal');
+        }
+
+        document.getElementById('board-password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentBoardId || !currentUserProfile) return;
+
+            const board = allBoards.find(b => b.id === currentBoardId);
+            if (!board) return;
+
+            const newPassword = document.getElementById('edit-board-password-input').value.trim();
+            const btn = document.getElementById('save-board-pw-btn');
+            btn.disabled = true;
+
+            try {
+                await updateDoc(doc(db, 'boards', board.id), {
+                    password: newPassword
+                });
+
+                if (newPassword) {
+                    unlockedBoardIds.add(board.id);
+                    showToast('掲示板の閲覧パスワードを設定・更新しました！', 'success');
+                } else {
+                    unlockedBoardIds.delete(board.id);
+                    showToast('閲覧パスワードを解除し、部員全員公開にしました。', 'info');
+                }
+
+                closeModal('board-password-modal');
+                resetPasswordFieldVisibility('edit-board-password-input');
+            } catch (error) {
+                console.error(error);
+                showToast('パスワードの更新に失敗しました。', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
         // --- 鍵付き掲示板ロック解除 ---
         document.getElementById('unlock-board-form').addEventListener('submit', (e) => {
             e.preventDefault();
@@ -1407,6 +1533,7 @@
             if (board && inputVal === board.password) {
                 unlockedBoardIds.add(board.id);
                 document.getElementById('board-unlock-input').value = '';
+                resetPasswordFieldVisibility('board-unlock-input');
                 showToast('パスワード認証に成功しました！', 'success');
                 renderBoardList();
                 renderCurrentBoard();
@@ -1460,6 +1587,7 @@
         // --- 新規掲示板作成 ---
         document.getElementById('create-board-btn').addEventListener('click', () => {
             if (!currentUserProfile || currentUserProfile.status !== 'approved') return;
+            resetPasswordFieldVisibility('new-board-password');
             openModal('create-board-modal');
         });
 
@@ -1490,6 +1618,7 @@
                 unlockedBoardIds.add(docRef.id);
                 currentBoardId = docRef.id;
                 e.target.reset();
+                resetPasswordFieldVisibility('new-board-password');
                 closeModal('create-board-modal');
                 showToast(`新しい掲示板「${title}」を作成しました！`, 'success');
             } catch (error) {
@@ -1505,7 +1634,6 @@
             if (currentUserProfile?.role !== 'admin') return;
             showConfirm('掲示板の削除（管理者権限）', `掲示板「${board.title}」を削除しますか？不適切な利用があった場合に使用してください。`, async () => {
                 try {
-                    // 掲示板内の投稿もクリーンアップ削除
                     const boardPosts = allPosts.filter(p => p.boardId === board.id);
                     for (const p of boardPosts) {
                         await deleteDoc(doc(db, 'posts', p.id));
@@ -1555,7 +1683,6 @@
             document.getElementById('admin-tab-approved-count').textContent = approvedUsers.length;
             document.getElementById('admin-tab-deleted-count').textContent = deletedUsers.length;
 
-            // 1. 承認待ち
             const pendingPanel = document.getElementById('admin-panel-pending');
             if (pendingUsers.length === 0) {
                 pendingPanel.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-4 rounded-xl text-center">現在、承認待ちのユーザーはいません。</p>`;
@@ -1578,7 +1705,6 @@
                 `).join('');
             }
 
-            // 2. 承認済み
             const approvedPanel = document.getElementById('admin-panel-approved');
             approvedPanel.innerHTML = approvedUsers.map(u => `
                 <div class="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex-wrap">
@@ -1611,7 +1737,6 @@
                 </div>
             `).join('');
 
-            // 3. 削除済み
             const deletedPanel = document.getElementById('admin-panel-deleted');
             if (deletedUsers.length === 0) {
                 deletedPanel.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-4 rounded-xl text-center">削除済みのアカウントはありません。</p>`;
@@ -1629,7 +1754,6 @@
                 `).join('');
             }
 
-            // ボタンイベント一括設定
             document.querySelectorAll('[data-admin-action]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const action = btn.getAttribute('data-admin-action');
