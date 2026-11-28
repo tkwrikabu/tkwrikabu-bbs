@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>理科部 限定コミュニティ掲示板 - Science Lab BBS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .science-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col science-pattern">
+
+    <!-- トースト通知エリア (alertの代替) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- カスタム確認モーダル (confirmの代替) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-800">確認</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">キャンセル</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">実行する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 初期ローディング画面 -->
+    <div id="loading-view" class="flex-1 flex flex-col items-center justify-center p-4">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg animate-bounce mb-4">
+            <i data-lucide="atom" class="w-8 h-8"></i>
+        </div>
+        <p class="text-sm font-bold text-slate-700">データベースに接続しています...</p>
+        <p class="text-xs text-slate-400 mt-1">tkwrikabu-bbs</p>
+    </div>
+
+    <!-- ==========================================
+         認証画面 (ログイン / 新規ユーザー登録)
+         ========================================== -->
+    <div id="auth-view" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-md w-full overflow-hidden">
+            <!-- ヘッダーバナー -->
+            <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-700 p-6 text-white text-center relative overflow-hidden">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md mb-3 shadow-inner">
+                    <i data-lucide="flask-conical" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">理科部 実験・議論ラボ</h1>
+                <p class="text-teal-100 text-xs mt-1">部員限定・管理者承認制コミュニティ掲示板</p>
+            </div>
+
+            <!-- タブ切り替え -->
+            <div class="flex border-b border-slate-100">
+                <button id="tab-login" type="button" class="flex-1 py-3.5 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 transition">
+                    ログイン
+                </button>
+                <button id="tab-register" type="button" class="flex-1 py-3.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition">
+                    新規部員登録
+                </button>
+            </div>
+
+            <div class="p-6">
+                <!-- ログインフォーム -->
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">メールアドレス</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="email" id="login-email" required placeholder="science@example.com"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">パスワード</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="password" id="login-password" required placeholder="••••••••"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+                    </div>
+                    <button type="submit" id="login-submit-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                        <span>ラボに入室する</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- 新規登録フォーム -->
+                <form id="register-form" class="space-y-4 hidden">
+                    <div class="bg-blue-50 text-blue-800 p-3 rounded-xl text-xs leading-relaxed flex gap-2">
+                        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5 text-blue-600"></i>
+                        <span>プライバシー保護のため、登録後に<strong>管理者（部長・顧問）の承認</strong>が完了するまで、掲示板や部員の名前は一切閲覧できません。</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-1">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">学年・区分</label>
+                            <select id="reg-grade" class="w-full px-2 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="中学1年">中学1年</option>
+                                <option value="中学2年">中学2年</option>
+                                <option value="中学3年">中学3年</option>
+                                <option value="高校1年">高校1年</option>
+                                <option value="高校2年">高校2年</option>
+                                <option value="高校3年">高校3年</option>
+                                <option value="顧問">顧問</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">名前（表示名）</label>
+                            <input type="text" id="reg-username" required placeholder="例：田中（化学班）"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">メールアドレス</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="email" id="reg-email" required placeholder="tanaka@example.com"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ログイン用パスワード</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="password" id="reg-password" required minlength="6" placeholder="自分で決めたパスワード（6文字以上）"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+                        <p class="text-[11px] text-indigo-600 font-medium mt-1">※この掲示板専用の新しいパスワードを自分で作って入力してください（6文字以上）</p>
+                    </div>
+                    <button type="submit" id="reg-submit-btn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-md shadow-emerald-200 transition">
+                        部員登録を申請する
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         メインアプリケーション画面
+         ========================================== -->
+    <div id="main-view" class="hidden flex-1 flex flex-col">
+        <!-- トップナビゲーションバー -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+                <!-- ロゴ -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <i data-lucide="atom" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-800 text-sm sm:text-lg tracking-tight block leading-none">理科部 議論ラボ</span>
+                        <span class="text-[10px] text-slate-500 font-medium hidden sm:inline">PRIVATE SCIENCE COMMUNITY</span>
+                    </div>
+                </div>
+
+                <!-- ユーザー情報 & アクション -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <!-- 管理者専用バッジ＆パネルボタン -->
+                    <button id="admin-panel-btn" type="button" class="hidden relative px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1.5 border border-amber-300">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-amber-600"></i>
+                        <span class="hidden md:inline">管理者パネル</span>
+                        <span id="pending-badge" class="hidden bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold animate-pulse">0</span>
+                    </button>
+
+                    <!-- アカウント設定ボタン -->
+                    <button id="open-account-btn" type="button" title="アカウント・通知設定" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-xl border border-slate-200 transition group">
+                        <div id="header-avatar-container" class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
+                            🔬
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <p id="user-name-display" class="text-xs font-bold text-slate-800 leading-none">読み込み中...</p>
+                            <p id="user-status-display" class="text-[10px] font-medium mt-0.5">ステータス</p>
+                        </div>
+                        <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 ml-0.5"></i>
+                    </button>
+
+                    <button id="logout-btn" type="button" title="ログアウト" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 状態別ブロック画面1：管理者承認待ち（掲示板や投稿は一切見せない） -->
+        <div id="pending-lock-view" class="hidden flex-1 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-lg border border-amber-200 max-w-lg w-full p-8 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="hourglass" class="w-8 h-8"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold mb-3">
+                    管理者（部長・顧問）による認証待ち
+                </span>
+                <h2 class="text-xl font-bold text-slate-800 mb-2">登録申請を受け付けました</h2>
+                <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                    部員の個人情報と議論内容を守るため、<strong>管理者の承認が完了するまで掲示板の一覧や部員の名前は一切表示されません。</strong><br>
+                    管理者が承認すると、この画面が自動的に掲示板へ切り替わります！
+                </p>
+                <div class="bg-slate-50 rounded-2xl p-4 text-left text-xs text-slate-600 space-y-1.5 mb-6 border border-slate-200">
+                    <p><span class="font-bold text-slate-700">申請中のアカウント：</span><span id="pending-user-info"></span></p>
+                    <p><span class="font-bold text-slate-700">通知設定：</span><span id="pending-user-notify"></span></p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 justify-center">
+                    <button id="pending-account-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="user-cog" class="w-4 h-4"></i>
+                        プロフィール・通知設定を確認
+                    </button>
+                    <button id="pending-logout-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                        ログアウトする
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 状態別ブロック画面2：管理者により削除・排除されたアカウント -->
+        <div id="rejected-lock-view" class="hidden flex-1 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-lg border border-red-200 max-w-lg w-full p-8 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="shield-x" class="w-8 h-8"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold mb-3">
+                    アクセス権限の停止・削除
+                </span>
+                <h2 class="text-xl font-bold text-slate-800 mb-2">このアカウントは管理者によって削除・排除されました</h2>
+                <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                    部外者としての登録、または利用規約に反する行為があったため、コミュニティ管理者によりアカウントが削除されました。<br>
+                    心当たりがない場合や、誤って削除されたと思われる場合は、理科部の部長または顧問に直接お問い合わせください。
+                </p>
+                <button id="rejected-logout-btn" type="button" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                    ログアウトしてトップへ戻る
+                </button>
+            </div>
+        </div>
+
+        <!-- メインコンテンツ領域（承認済み部員・管理者のみ表示） -->
+        <div id="approved-workspace" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- 左サイドバー：種類別掲示板リスト -->
+            <aside class="lg:col-span-4 xl:col-span-3 space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="folders" class="w-4 h-4 text-indigo-500"></i>
+                            種類別 掲示板一覧
+                        </h2>
+                        <button id="create-board-btn" type="button" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            新規作成
+                        </button>
+                    </div>
+
+                    <!-- 掲示板リスト描画エリア -->
+                    <div id="board-list" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1">
+                        <!-- JSで動的に生成 -->
+                    </div>
+                </div>
+
+                <!-- 理科部ルールカード -->
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-4 text-white shadow-sm">
+                    <h3 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5 mb-2">
+                        <i data-lucide="shield" class="w-4 h-4"></i>
+                        セキュリティ＆利用ルール
+                    </h3>
+                    <ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                        <li>• 承認済み部員なら誰でも新しい掲示板を作れます。</li>
+                        <li>• 不適切な投稿や掲示板は管理者が削除します。</li>
+                        <li>• 鍵付き掲示板のパスワードは関係者以外には秘密にしましょう。</li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- 右メインエリア：選択中の掲示板と投稿一覧 -->
+            <main class="lg:col-span-8 xl:col-span-9 space-y-4">
+                
+                <!-- 掲示板ヘッダー -->
+                <div id="board-header" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+                    <!-- JSで動的に生成 -->
+                </div>
+
+                <!-- パスワードロック画面（鍵付き掲示板で未解除の場合に表示） -->
+                <div id="board-lock-screen" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-8 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4 border border-amber-200">
+                        <i data-lucide="key-round" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-1">この掲示板は閲覧パスワードで保護されています</h3>
+                    <p class="text-xs text-slate-500 mb-6 max-w-md mx-auto">特定の班や企画メンバーのみ閲覧可能です。作成者または管理者から共有されたパスワードを入力してください。</p>
+                    
+                    <form id="unlock-board-form" class="max-w-xs mx-auto space-y-3">
+                        <input type="password" id="board-unlock-input" required placeholder="閲覧パスワードを入力"
+                            class="w-full px-4 py-2.5 text-center bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm shadow-sm transition">
+                            ロックを解除して閲覧する
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 掲示板コンテンツ（ロック解除済みの場合に表示） -->
+                <div id="board-content-area" class="space-y-4">
+                    
+                    <!-- 新規意見投稿フォーム -->
+                    <div id="post-form-container" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+                        <form id="create-post-form" class="space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                    <i data-lucide="pen-tool" class="w-4 h-4 text-emerald-600"></i>
+                                    新しい意見・アイデアを投稿する
+                                </span>
+                                <select id="post-tag" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 font-medium focus:outline-none">
+                                    <option value="💡 アイデア提案">💡 アイデア提案</option>
+                                    <option value="🔬 実験報告・相談">🔬 実験報告・相談</option>
+                                    <option value="❓ 質問・疑問">❓ 質問・疑問</option>
+                                    <option value="📢 連絡事項">📢 連絡事項</option>
+                                </select>
+                            </div>
+                            <input type="text" id="post-title" required placeholder="議題・タイトル（例：文化祭の液体窒素実験について）"
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <textarea id="post-body" required rows="3" placeholder="具体的な内容やみんなに聞きたいことを書いてください..."
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"></textarea>
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                    投稿すると他の部員に「新規投稿あり」が表示されます
+                                </span>
+                                <button type="submit" id="submit-post-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center gap-1.5">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    <span>投稿する</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 投稿一覧リスト -->
+                    <div id="posts-list" class="space-y-3">
+                        <!-- JSで動的に生成 -->
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル1：管理者パネル（部員承認・排除・復元）
+         ========================================== -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-5 bg-slate-800 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-amber-400"></i>
+                    <div>
+                        <h3 class="font-bold text-base">管理者コントロールパネル</h3>
+                        <p class="text-xs text-slate-300">新規登録ユーザーの認証・外部ユーザーの排除・管理者任命</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="admin-modal" class="p-1.5 rounded-lg hover:bg-slate-700 text-slate-300 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- タブ切り替え -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-2">
+                <button type="button" id="admin-tab-pending" class="px-4 py-2.5 text-xs font-bold rounded-t-xl bg-white text-amber-700 border-t border-x border-slate-200 -mb-px flex items-center gap-1.5">
+                    <span>承認待ちユーザー</span>
+                    <span id="admin-tab-pending-count" class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+                <button type="button" id="admin-tab-approved" class="px-4 py-2.5 text-xs font-medium rounded-t-xl text-slate-500 hover:text-slate-700 flex items-center gap-1.5">
+                    <span>承認済み部員一覧</span>
+                    <span id="admin-tab-approved-count" class="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+                <button type="button" id="admin-tab-deleted" class="px-4 py-2.5 text-xs font-medium rounded-t-xl text-slate-500 hover:text-slate-700 flex items-center gap-1.5">
+                    <span>削除済みアカウント</span>
+                    <span id="admin-tab-deleted-count" class="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1">
+                <!-- タブ1：承認待ちリスト -->
+                <div id="admin-panel-pending" class="space-y-2.5"></div>
+
+                <!-- タブ2：承認済みメンバーリスト -->
+                <div id="admin-panel-approved" class="space-y-2.5 hidden"></div>
+
+                <!-- タブ3：削除済みユーザーリスト -->
+                <div id="admin-panel-deleted" class="space-y-2.5 hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル2：新規掲示板作成（種類別・パスワード設定）
+         ========================================== -->
+    <div id="create-board-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="p-5 bg-indigo-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="folder-plus" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-base">新しい掲示板を作成（何個でも作成可能）</h3>
+                </div>
+                <button type="button" data-close-modal="create-board-modal" class="p-1.5 rounded-lg hover:bg-indigo-700 text-indigo-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="create-board-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">掲示板のカテゴリー（種類）</label>
+                    <select id="new-board-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="全体連絡">📢 全体連絡</option>
+                        <option value="実験・研究別">🧪 実験・研究別</option>
+                        <option value="イベント・文化祭">🎪 イベント・文化祭</option>
+                        <option value="雑談・その他">📁 雑談・その他</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">掲示板のタイトル</label>
+                    <input type="text" id="new-board-name" required placeholder="例：ロボット研究 設計会議"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">説明文</label>
+                    <input type="text" id="new-board-desc" required placeholder="この掲示板で話し合う内容"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-500"></i>
+                        閲覧パスワード設定（任意）
+                    </label>
+                    <input type="text" id="new-board-password" placeholder="空欄ならパスワードなしで部員全員が閲覧可能"
+                        class="w-full px-3.5 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <p class="text-[11px] text-slate-500 mt-1">※不適切な掲示板が作成された場合は、管理者（部長・顧問）によって削除されることがあります。</p>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="create-board-modal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
+                    <button type="submit" id="create-board-submit-btn" class="px-5 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">作成する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル3：アカウント設定（アイコン・学年・名前・通知設定）
+         ========================================== -->
+    <div id="account-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="p-5 bg-emerald-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-base">アカウント・通知設定</h3>
+                </div>
+                <button type="button" data-close-modal="account-modal" class="p-1.5 rounded-lg hover:bg-emerald-700 text-emerald-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="account-settings-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <!-- プロフィールアイコン設定（容量節約のため絵文字プリセット選択） -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div id="account-avatar-preview" class="w-14 h-14 rounded-full bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold shrink-0 shadow-md border-2 border-white">
+                            🔬
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700">プロフィールアイコン選択</label>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">好きな理科モチーフのアイコンを選んでください。</p>
+                        </div>
+                    </div>
+
+                    <div id="avatar-picker" class="grid grid-cols-6 gap-2">
+                        <!-- JSでアイコン選択肢を生成 -->
+                    </div>
+                    <input type="hidden" id="edit-avatar">
+                </div>
+
+                <!-- 学年と名前 -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">学年・区分</label>
+                        <select id="edit-grade" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="中学1年">中学1年</option>
+                            <option value="中学2年">中学2年</option>
+                            <option value="中学3年">中学3年</option>
+                            <option value="高校1年">高校1年</option>
+                            <option value="高校2年">高校2年</option>
+                            <option value="高校3年">高校3年</option>
+                            <option value="顧問">顧問</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">名前（表示名）</label>
+                        <input type="text" id="edit-username" required
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- 登録メールアドレス表示 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">登録メールアドレス</label>
+                    <input type="email" id="edit-email" disabled
+                        class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-500 cursor-not-allowed">
+                </div>
+
+                <!-- メール通知設定 -->
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <div class="pr-3">
+                            <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="mail-check" class="w-4 h-4 text-emerald-600"></i>
+                                メール通知設定
+                            </p>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                                通知の受け取り希望設定をプロフィールに保存します（初期設定はオン）。
+                            </p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="edit-email-notify" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-modal="account-modal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
+                    <button type="submit" id="save-account-btn" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">設定を保存する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         Firebase SDK v10.12.2 & アプリケーションロジック
+         ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            doc, 
+            getDocs, 
+            setDoc, 
+            addDoc, 
+            updateDoc, 
+            deleteDoc, 
+            onSnapshot, 
+            query, 
+            orderBy, 
+            where,
+            limit,
+            arrayUnion,
+            serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ユーザーのFirebaseプロジェクト設定
+        const firebaseConfig = {
+            apiKey: "AIzaSyAFg7prOUHRO7bucnbAY3B5cWmJ1HkkkFQ",
+            authDomain: "tkwrikabu-bbs.firebaseapp.com",
+            projectId: "tkwrikabu-bbs",
+            storageBucket: "tkwrikabu-bbs.firebasestorage.app",
+            messagingSenderId: "46143981198",
+            appId: "1:46143981198:web:edeb10a285591c16606bdf"
+        };
+
+        // Firebase初期化
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // プロフィールアイコンプリセット
+        const AVATAR_EMOJIS = ['🔬', '🧪', '🧬', '🔭', '🚀', '⚛️', '🌿', '⚡', '🧲', '🪐', '🤖', '📚'];
+
+        // アプリケーション状態
+        let currentUserProfile = null;
+        let allUsers = [];
+        let allBoards = [];
+        let allPosts = [];
+        let currentBoardId = null;
+        let unlockedBoardIds = new Set();
+        let activeAdminTab = 'pending';
+
+        // リアルタイムリスナー解除用関数
+        let unsubscribeUserDoc = null;
+        let unsubscribeUsersCol = null;
+        let unsubscribeBoardsCol = null;
+        let unsubscribePostsCol = null;
+
+        // 初期化時にアイコン描画
+        lucide.createIcons();
+
+        // --- UIユーティリティ ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-700',
+                error: 'bg-red-600 text-white border-red-700',
+                warning: 'bg-amber-500 text-white border-amber-600',
+                info: 'bg-slate-800 text-white border-slate-900'
+            };
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-xs font-bold transform transition-all duration-300 translate-y-[-10px] opacity-0 ${colors[type]}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i>
+                <span class="leading-snug">${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // モーダル閉じるボタンの共通イベント
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                closeModal(btn.getAttribute('data-close-modal'));
+            });
+        });
+
+        function getFullDisplayName(user) {
+            if (!user) return '';
+            return `${user.grade || ''} ${user.name || ''}`.trim();
+        }
+
+        function formatTimestamp(ts) {
+            if (!ts) return 'たった今';
+            const date = ts.toDate ? ts.toDate() : new Date(ts);
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            const h = String(date.getHours()).padStart(2, '0');
+            const min = String(date.getMinutes()).padStart(2, '0');
+            return `${y}/${m}/${d} ${h}:${min}`;
+        }
+
+        function translateAuthError(code) {
+            switch (code) {
+                case 'auth/invalid-email':
+                    return 'メールアドレスの形式が正しくありません。';
+                case 'auth/user-disabled':
+                    return 'このアカウントは無効化されています。';
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                case 'auth/invalid-credential':
+                    return 'メールアドレスまたはパスワードが正しくありません。';
+                case 'auth/email-already-in-use':
+                    return 'このメールアドレスは既に登録されています。ログイン画面から入室してください。';
+                case 'auth/weak-password':
+                    return 'パスワードは6文字以上で設定してください。';
+                case 'auth/too-many-requests':
+                    return '試行回数が多すぎます。しばらく時間を置いてから再度お試しください。';
+                default:
+                    return '認証エラーが発生しました。入力内容を確認してください。';
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // --- 認証タブ切り替え ---
+        document.getElementById('tab-login').addEventListener('click', () => {
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('tab-login').className = 'flex-1 py-3.5 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 transition';
+            document.getElementById('tab-register').className = 'flex-1 py-3.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+        });
+
+        document.getElementById('tab-register').addEventListener('click', () => {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+            document.getElementById('tab-register').className = 'flex-1 py-3.5 text-sm font-bold text-emerald-600 border-b-2 border-emerald-600 transition';
+            document.getElementById('tab-login').className = 'flex-1 py-3.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+        });
+
+        // --- ログイン処理 ---
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-submit-btn');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast('ログインしました！', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast(translateAuthError(error.code), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }
+        });
+
+        // --- 新規登録処理（初回ユーザー自動管理者化＋初期掲示板作成） ---
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const grade = document.getElementById('reg-grade').value;
+            const name = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const btn = document.getElementById('reg-submit-btn');
+
+            if (!name) {
+                showToast('名前を入力してください。', 'warning');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '登録処理中...';
+
+            try {
+                // 既存のusersコレクションが空かどうかを確認（最初の登録者判定）
+                const existingUsersSnap = await getDocs(query(collection(db, 'users'), limit(1)));
+                const isFirstUser = existingUsersSnap.empty;
+
+                // Firebase Auth にユーザー作成
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const uid = userCredential.user.uid;
+
+                // Firestore users/{uid} ドキュメント作成
+                const userData = {
+                    uid: uid,
+                    email: email,
+                    name: name,
+                    grade: grade,
+                    avatar: isFirstUser ? '👑' : '🔬',
+                    status: isFirstUser ? 'approved' : 'pending',
+                    role: isFirstUser ? 'admin' : 'member',
+                    emailNotify: true,
+                    createdAt: serverTimestamp()
+                };
+
+                await setDoc(doc(db, 'users', uid), userData);
+
+                // 最初の登録者の場合、初期掲示板が存在しなければ自動生成
+                if (isFirstUser) {
+                    const existingBoardsSnap = await getDocs(query(collection(db, 'boards'), limit(1)));
+                    if (existingBoardsSnap.empty) {
+                        const creatorFullName = `${grade} ${name}`;
+                        const defaultBoards = [
+                            {
+                                title: '全体連絡・お知らせ',
+                                category: '全体連絡',
+                                description: '部活全体の連絡事項やミーティングの共有を行うメイン掲示板です。',
+                                password: '',
+                                creatorId: uid,
+                                creatorName: creatorFullName,
+                                isDefault: true,
+                                createdAt: serverTimestamp()
+                            },
+                            {
+                                title: '実験・研究相談',
+                                category: '実験・研究別',
+                                description: '日々の実験アイデアや研究の進め方、疑問点を相談し合う掲示板です。',
+                                password: '',
+                                creatorId: uid,
+                                creatorName: creatorFullName,
+                                isDefault: false,
+                                createdAt: serverTimestamp()
+                            },
+                            {
+                                title: '文化祭・イベント企画',
+                                category: 'イベント・文化祭',
+                                description: '文化祭の出し物や大会発表に向けた企画アイデア出し用の掲示板です。',
+                                password: '',
+                                creatorId: uid,
+                                creatorName: creatorFullName,
+                                isDefault: false,
+                                createdAt: serverTimestamp()
+                            }
+                        ];
+                        for (const b of defaultBoards) {
+                            await addDoc(collection(db, 'boards'), b);
+                        }
+                    }
+                    showToast('最初の管理者アカウントとして登録・承認されました！', 'success');
+                } else {
+                    showToast('登録申請を受け付けました！管理者の承認をお待ちください。', 'success');
+                }
+
+                e.target.reset();
+            } catch (error) {
+                console.error(error);
+                showToast(translateAuthError(error.code), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '部員登録を申請する';
+            }
+        });
+
+        // --- ログアウト処理 ---
+        async function handleLogout() {
+            try {
+                cleanupDataListeners();
+                await signOut(auth);
+                currentUserProfile = null;
+                allUsers = [];
+                allBoards = [];
+                allPosts = [];
+                currentBoardId = null;
+                unlockedBoardIds.clear();
+                showToast('ログアウトしました。', 'info');
+            } catch (error) {
+                console.error(error);
+                showToast('ログアウトに失敗しました。', 'error');
+            }
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', handleLogout);
+        document.getElementById('pending-logout-btn').addEventListener('click', handleLogout);
+        document.getElementById('rejected-logout-btn').addEventListener('click', handleLogout);
+
+        // --- データリスナー解除 ---
+        function cleanupDataListeners() {
+            if (unsubscribeUserDoc) { unsubscribeUserDoc(); unsubscribeUserDoc = null; }
+            if (unsubscribeUsersCol) { unsubscribeUsersCol(); unsubscribeUsersCol = null; }
+            if (unsubscribeBoardsCol) { unsubscribeBoardsCol(); unsubscribeBoardsCol = null; }
+            if (unsubscribePostsCol) { unsubscribePostsCol(); unsubscribePostsCol = null; }
+        }
+
+        // --- 認証状態監視 ---
+        onAuthStateChanged(auth, async (firebaseUser) => {
+            document.getElementById('loading-view').classList.add('hidden');
+            cleanupDataListeners();
+
+            if (!firebaseUser) {
+                document.getElementById('main-view').classList.add('hidden');
+                document.getElementById('auth-view').classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('main-view').classList.remove('hidden');
+
+            // 自分自身のユーザードキュメントをリアルタイム監視
+            const userDocRef = doc(db, 'users', firebaseUser.uid);
+            unsubscribeUserDoc = onSnapshot(userDocRef, async (docSnap) => {
+                if (!docSnap.exists()) {
+                    // 万が一ドキュメント未作成だった場合のフォールバック
+                    const fallbackUser = {
+                        uid: firebaseUser.uid,
+                        email: firebaseUser.email || '',
+                        name: '新規部員',
+                        grade: '中学1年',
+                        avatar: '🔬',
+                        status: 'pending',
+                        role: 'member',
+                        emailNotify: true,
+                        createdAt: serverTimestamp()
+                    };
+                    await setDoc(userDocRef, fallbackUser);
+                    return;
+                }
+
+                const prevStatus = currentUserProfile?.status;
+                const prevRole = currentUserProfile?.role;
+                currentUserProfile = { id: docSnap.id, ...docSnap.data() };
+
+                // ステータスや権限が変わったらデータ購読を再構成
+                if (prevStatus !== currentUserProfile.status || prevRole !== currentUserProfile.role) {
+                    setupWorkspaceListeners();
+                }
+
+                updateHeaderAndStatusViews();
+            }, (error) => {
+                console.error("User snapshot error:", error);
+                showToast('ユーザー情報の読み込みに失敗しました。', 'error');
+            });
+        });
+
+        // --- 承認状態に応じたデータリスナー設定 ---
+        function setupWorkspaceListeners() {
+            if (unsubscribeUsersCol) { unsubscribeUsersCol(); unsubscribeUsersCol = null; }
+            if (unsubscribeBoardsCol) { unsubscribeBoardsCol(); unsubscribeBoardsCol = null; }
+            if (unsubscribePostsCol) { unsubscribePostsCol(); unsubscribePostsCol = null; }
+
+            if (!currentUserProfile || currentUserProfile.status !== 'approved') {
+                return;
+            }
+
+            // 1. 管理者なら全ユーザー一覧をリアルタイム監視
+            if (currentUserProfile.role === 'admin') {
+                const usersQuery = query(collection(db, 'users'), orderBy('createdAt', 'desc'));
+                unsubscribeUsersCol = onSnapshot(usersQuery, (snapshot) => {
+                    allUsers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    updateAdminBadge();
+                    if (!document.getElementById('admin-modal').classList.contains('hidden')) {
+                        renderAdminLists();
+                    }
+                });
+            }
+
+            // 2. 掲示板一覧をリアルタイム監視
+            const boardsQuery = query(collection(db, 'boards'), orderBy('createdAt', 'asc'));
+            unsubscribeBoardsCol = onSnapshot(boardsQuery, (snapshot) => {
+                allBoards = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                
+                // 管理者は全ての鍵付き掲示板を自動解除
+                if (currentUserProfile.role === 'admin') {
+                    allBoards.forEach(b => unlockedBoardIds.add(b.id));
+                }
+
+                if (allBoards.length > 0 && (!currentBoardId || !allBoards.some(b => b.id === currentBoardId))) {
+                    currentBoardId = allBoards[0].id;
+                } else if (allBoards.length === 0) {
+                    currentBoardId = null;
+                }
+
+                renderBoardList();
+                renderCurrentBoard();
+                lucide.createIcons();
+            });
+
+            // 3. 投稿一覧をリアルタイム監視
+            const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'asc'));
+            unsubscribePostsCol = onSnapshot(postsQuery, (snapshot) => {
+                allPosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderBoardList();
+                renderCurrentBoard();
+                lucide.createIcons();
+            });
+        }
+
+        // --- ヘッダーとステータス別画面の更新 ---
+        function updateHeaderAndStatusViews() {
+            if (!currentUserProfile) return;
+
+            document.getElementById('header-avatar-container').textContent = currentUserProfile.avatar || '🔬';
+            document.getElementById('user-name-display').textContent = getFullDisplayName(currentUserProfile);
+
+            const statusEl = document.getElementById('user-status-display');
+            if (currentUserProfile.role === 'admin') {
+                statusEl.textContent = currentUserProfile.grade === '顧問' ? '👑 顧問（管理者）' : '👑 管理者';
+                statusEl.className = 'text-[10px] font-bold text-amber-600 mt-0.5';
+            } else if (currentUserProfile.status === 'approved') {
+                statusEl.textContent = '✅ 認証済み部員';
+                statusEl.className = 'text-[10px] font-bold text-emerald-600 mt-0.5';
+            } else if (currentUserProfile.status === 'pending') {
+                statusEl.textContent = '⏳ 管理者承認待ち';
+                statusEl.className = 'text-[10px] font-bold text-amber-600 mt-0.5';
+            } else {
+                statusEl.textContent = '🚫 削除済みアカウント';
+                statusEl.className = 'text-[10px] font-bold text-red-600 mt-0.5';
+            }
+
+            // 管理者ボタン表示制御
+            const adminBtn = document.getElementById('admin-panel-btn');
+            if (currentUserProfile.role === 'admin' && currentUserProfile.status === 'approved') {
+                adminBtn.classList.remove('hidden');
+            } else {
+                adminBtn.classList.add('hidden');
+            }
+
+            // 画面切り替え
+            const pendingView = document.getElementById('pending-lock-view');
+            const rejectedView = document.getElementById('rejected-lock-view');
+            const workspaceView = document.getElementById('approved-workspace');
+
+            pendingView.classList.add('hidden');
+            rejectedView.classList.add('hidden');
+            workspaceView.classList.add('hidden');
+
+            if (currentUserProfile.status === 'pending') {
+                pendingView.classList.remove('hidden');
+                document.getElementById('pending-user-info').textContent = `${getFullDisplayName(currentUserProfile)} (${currentUserProfile.email})`;
+                document.getElementById('pending-user-notify').textContent = currentUserProfile.emailNotify !== false ? 'オン' : 'オフ';
+            } else if (currentUserProfile.status === 'deleted') {
+                rejectedView.classList.remove('hidden');
+            } else if (currentUserProfile.status === 'approved') {
+                workspaceView.classList.remove('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function updateAdminBadge() {
+            const pendingCount = allUsers.filter(u => u.status === 'pending').length;
+            const badge = document.getElementById('pending-badge');
+            if (pendingCount > 0) {
+                badge.textContent = pendingCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // --- 左サイドバー：掲示板一覧描画 ---
+        function renderBoardList() {
+            const listEl = document.getElementById('board-list');
+            if (!listEl || !currentUserProfile) return;
+            listEl.innerHTML = '';
+
+            if (allBoards.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 p-3 text-center">掲示板がありません。「新規作成」から作成してください。</p>`;
+                return;
+            }
+
+            allBoards.forEach(board => {
+                const isSelected = board.id === currentBoardId;
+                const isLocked = Boolean(board.password) && !unlockedBoardIds.has(board.id);
+                const boardPosts = allPosts.filter(p => p.boardId === board.id);
+                const postCount = boardPosts.length;
+
+                // 現在のユーザーにとって未読の投稿があるか判定
+                const hasUnreadPosts = boardPosts.some(p => !(p.readBy || []).includes(currentUserProfile.uid));
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    currentBoardId = board.id;
+                    renderBoardList();
+                    renderCurrentBoard();
+                    lucide.createIcons();
+                };
+
+                btn.className = `w-full text-left p-3 rounded-xl transition flex items-start justify-between gap-2 border ${
+                    isSelected 
+                    ? 'bg-indigo-50 border-indigo-200 shadow-sm' 
+                    : 'bg-white hover:bg-slate-50 border-transparent'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(board.category || '全体連絡')}</span>
+                            ${board.password ? `<i data-lucide="${isLocked ? 'lock' : 'unlock'}" class="w-3 h-3 ${isLocked ? 'text-amber-500' : 'text-emerald-500'}"></i>` : ''}
+                            ${hasUnreadPosts ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white animate-pulse">新規投稿あり</span>` : ''}
+                        </div>
+                        <p class="text-sm font-bold truncate ${isSelected ? 'text-indigo-900' : 'text-slate-700'}">
+                            ${board.password ? '🔒 ' : ''}${escapeHtml(board.title)}
+                        </p>
+                    </div>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">
+                        ${postCount}
+                    </span>
+                `;
+                listEl.appendChild(btn);
+            });
+        }
+
+        // --- 右メインエリア：選択中の掲示板と投稿描画（LINE風自動既読＆既読数表示） ---
+        function renderCurrentBoard() {
+            const headerEl = document.getElementById('board-header');
+            const lockScreen = document.getElementById('board-lock-screen');
+            const contentArea = document.getElementById('board-content-area');
+
+            if (!currentBoardId || allBoards.length === 0) {
+                headerEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">左のメニューから掲示板を選択するか、新しい掲示板を作成してください。</p>`;
+                lockScreen.classList.add('hidden');
+                contentArea.classList.add('hidden');
+                return;
+            }
+
+            const board = allBoards.find(b => b.id === currentBoardId);
+            if (!board) return;
+
+            const isLocked = Boolean(board.password) && !unlockedBoardIds.has(board.id);
+            const canDeleteBoard = currentUserProfile.role === 'admin' && !board.isDefault;
+
+            headerEl.innerHTML = `
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700">${escapeHtml(board.category || '全体連絡')}</span>
+                            ${board.password 
+                                ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 flex items-center gap-1"><i data-lucide="key" class="w-3 h-3"></i>パスワード保護あり</span>` 
+                                : `<span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">部員全員公開</span>`
+                            }
+                            <span class="text-[11px] text-slate-400">作成者: ${escapeHtml(board.creatorName || '管理者')}</span>
+                        </div>
+                        <h1 class="text-xl font-bold text-slate-800">${board.password ? '🔒 ' : ''}${escapeHtml(board.title)}</h1>
+                        <p class="text-xs text-slate-500 mt-1">${escapeHtml(board.description)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${currentUserProfile.role === 'admin' && board.password ? `
+                            <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-right">
+                                <span class="text-[10px] font-bold text-amber-700 block">閲覧パスワード</span>
+                                <code class="text-xs font-bold text-amber-900 select-all">${escapeHtml(board.password)}</code>
+                            </div>
+                        ` : ''}
+                        ${canDeleteBoard ? `
+                            <button type="button" id="delete-board-btn" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition flex items-center gap-1" title="不適切な掲示板を削除">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>掲示板を削除</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            const delBoardBtn = document.getElementById('delete-board-btn');
+            if (delBoardBtn) {
+                delBoardBtn.onclick = () => handleDeleteBoard(board);
+            }
+
+            if (isLocked) {
+                lockScreen.classList.remove('hidden');
+                contentArea.classList.add('hidden');
+                return;
+            } else {
+                lockScreen.classList.add('hidden');
+                contentArea.classList.remove('hidden');
+            }
+
+            // 投稿一覧描画（新しい順）
+            const postsListEl = document.getElementById('posts-list');
+            const boardPosts = allPosts.filter(p => p.boardId === board.id).slice().reverse();
+
+            if (boardPosts.length === 0) {
+                postsListEl.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center">
+                        <i data-lucide="flask-round" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                        <p class="text-sm font-bold text-slate-600">まだ投稿がありません</p>
+                        <p class="text-xs text-slate-400 mt-1">最初の意見や実験アイデアを投稿してみましょう！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            postsListEl.innerHTML = '';
+            boardPosts.forEach(post => {
+                const readByArray = Array.isArray(post.readBy) ? post.readBy : [];
+                const wasUnreadForMe = !readByArray.includes(currentUserProfile.uid);
+
+                // LINEのような自動既読処理（画面に表示された瞬間にFirestoreへ自分のUIDを追加）
+                if (wasUnreadForMe) {
+                    updateDoc(doc(db, 'posts', post.id), {
+                        readBy: arrayUnion(currentUserProfile.uid)
+                    }).catch(err => console.error("Auto-read update failed:", err));
+                }
+
+                const isMyPost = post.authorId === currentUserProfile.uid;
+                const readCountExcludingAuthor = readByArray.filter(uid => uid !== post.authorId).length;
+                const canDeletePost = currentUserProfile.role === 'admin' || isMyPost;
+
+                const card = document.createElement('article');
+                card.className = `bg-white rounded-2xl shadow-sm border p-5 transition-all duration-700 ${
+                    wasUnreadForMe ? 'border-rose-400 ring-2 ring-rose-100 bg-rose-50/10' : 'border-slate-200/80 hover:border-slate-300'
+                }`;
+
+                if (wasUnreadForMe) {
+                    setTimeout(() => {
+                        const badge = document.getElementById(`new-badge-${post.id}`);
+                        if (badge) {
+                            badge.classList.add('opacity-0', 'scale-90');
+                            setTimeout(() => badge.remove(), 500);
+                        }
+                        card.classList.remove('border-rose-400', 'ring-2', 'ring-rose-100', 'bg-rose-50/10');
+                        card.classList.add('border-slate-200/80');
+                    }, 1800);
+                }
+
+                const replies = Array.isArray(post.replies) ? post.replies : [];
+                let repliesHtml = '';
+                if (replies.length > 0) {
+                    repliesHtml = `
+                        <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
+                            <p class="text-[11px] font-bold text-slate-400">返信 (${replies.length}件)</p>
+                            ${replies.map(rep => {
+                                const canDelReply = currentUserProfile.role === 'admin' || rep.authorId === currentUserProfile.uid;
+                                return `
+                                <div class="bg-slate-50 rounded-xl p-3 text-xs">
+                                    <div class="flex items-center justify-between mb-1 gap-2">
+                                        <span class="font-bold flex items-center gap-1.5 text-slate-700">
+                                            <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center text-[11px] shrink-0">${escapeHtml(rep.authorAvatar || '🔬')}</span>
+                                            <span>${escapeHtml(rep.authorGrade || '')} ${escapeHtml(rep.authorName || '')}</span>
+                                        </span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] text-slate-400">${escapeHtml(rep.createdAt || '')}</span>
+                                            ${canDelReply ? `
+                                                <button type="button" data-del-reply-post="${post.id}" data-del-reply-id="${rep.id}" class="text-slate-400 hover:text-red-500 transition" title="返信を削除">
+                                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                    <p class="text-slate-600 whitespace-pre-wrap leading-relaxed">${escapeHtml(rep.content)}</p>
+                                </div>
+                            `}).join('')}
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            ${wasUnreadForMe ? `
+                                <span id="new-badge-${post.id}" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white flex items-center gap-1 shadow-sm transition-all duration-500">
+                                    <span>✨ NEW 新規投稿</span>
+                                </span>
+                            ` : ''}
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">${escapeHtml(post.tag || '💡 アイデア提案')}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs shrink-0">${escapeHtml(post.authorAvatar || '🔬')}</span>
+                                <span class="text-xs font-bold text-slate-700">
+                                    ${escapeHtml(post.authorGrade || '')} ${escapeHtml(post.authorName || '')}
+                                </span>
+                            </div>
+                            <span class="text-[11px] text-slate-400">${formatTimestamp(post.createdAt)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${isMyPost ? `
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center gap-1" title="この投稿を見た他の部員の人数">
+                                    <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                                    <span>既読 ${readCountExcludingAuthor}人</span>
+                                </span>
+                            ` : ''}
+                            ${canDeletePost ? `
+                                <button type="button" data-delete-post="${post.id}" title="投稿を削除" class="text-slate-400 hover:text-red-500 p-1 rounded-lg transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-800 mb-1.5">${escapeHtml(post.title)}</h3>
+                    <p class="text-sm text-slate-600 whitespace-pre-wrap leading-relaxed">${escapeHtml(post.content)}</p>
+                    ${repliesHtml}
+                    <form data-reply-form="${post.id}" class="mt-3 pt-3 border-t border-slate-100 flex gap-2">
+                        <input type="text" required placeholder="この意見に返信・コメントする..."
+                            class="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        <button type="submit" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition shrink-0">
+                            返信
+                        </button>
+                    </form>
+                `;
+                postsListEl.appendChild(card);
+            });
+
+            // 投稿削除イベントバインド
+            postsListEl.querySelectorAll('[data-delete-post]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const postId = btn.getAttribute('data-delete-post');
+                    showConfirm('投稿の削除', 'この投稿を削除してもよろしいですか？', async () => {
+                        try {
+                            await deleteDoc(doc(db, 'posts', postId));
+                            showToast('投稿を削除しました。', 'info');
+                        } catch (err) {
+                            console.error(err);
+                            showToast('投稿の削除に失敗しました。', 'error');
+                        }
+                    });
+                });
+            });
+
+            // 返信削除イベントバインド
+            postsListEl.querySelectorAll('[data-del-reply-post]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const postId = btn.getAttribute('data-del-reply-post');
+                    const replyId = btn.getAttribute('data-del-reply-id');
+                    showConfirm('返信の削除', 'この返信を削除してもよろしいですか？', async () => {
+                        try {
+                            const targetPost = allPosts.find(p => p.id === postId);
+                            if (!targetPost) return;
+                            const updatedReplies = (targetPost.replies || []).filter(r => r.id !== replyId);
+                            await updateDoc(doc(db, 'posts', postId), { replies: updatedReplies });
+                            showToast('返信を削除しました。', 'info');
+                        } catch (err) {
+                            console.error(err);
+                            showToast('返信の削除に失敗しました。', 'error');
+                        }
+                    });
+                });
+            });
+
+            // 返信送信イベントバインド
+            postsListEl.querySelectorAll('[data-reply-form]').forEach(form => {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const postId = form.getAttribute('data-reply-form');
+                    const input = form.querySelector('input');
+                    const content = input.value.trim();
+                    if (!content) return;
+
+                    const targetPost = allPosts.find(p => p.id === postId);
+                    if (!targetPost) return;
+
+                    const now = new Date();
+                    const timeStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+                    const newReply = {
+                        id: 'r' + Date.now(),
+                        authorId: currentUserProfile.uid,
+                        authorName: currentUserProfile.name,
+                        authorGrade: currentUserProfile.grade,
+                        authorAvatar: currentUserProfile.avatar || '🔬',
+                        content: content,
+                        createdAt: timeStr
+                    };
+
+                    try {
+                        input.disabled = true;
+                        const updatedReplies = [...(targetPost.replies || []), newReply];
+                        await updateDoc(doc(db, 'posts', postId), { replies: updatedReplies });
+                        input.value = '';
+                        showToast('返信を送信しました。', 'success');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('返信の送信に失敗しました。', 'error');
+                    } finally {
+                        input.disabled = false;
+                    }
+                });
+            });
+        }
+
+        // --- 鍵付き掲示板ロック解除 ---
+        document.getElementById('unlock-board-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const board = allBoards.find(b => b.id === currentBoardId);
+            const inputVal = document.getElementById('board-unlock-input').value;
+
+            if (board && inputVal === board.password) {
+                unlockedBoardIds.add(board.id);
+                document.getElementById('board-unlock-input').value = '';
+                showToast('パスワード認証に成功しました！', 'success');
+                renderBoardList();
+                renderCurrentBoard();
+                lucide.createIcons();
+            } else {
+                showToast('閲覧パスワードが違います。', 'error');
+            }
+        });
+
+        // --- 新規投稿作成 ---
+        document.getElementById('create-post-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUserProfile || currentUserProfile.status !== 'approved' || !currentBoardId) return;
+
+            const tag = document.getElementById('post-tag').value;
+            const title = document.getElementById('post-title').value.trim();
+            const content = document.getElementById('post-body').value.trim();
+            const btn = document.getElementById('submit-post-btn');
+
+            if (!title || !content) return;
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            try {
+                await addDoc(collection(db, 'posts'), {
+                    boardId: currentBoardId,
+                    authorId: currentUserProfile.uid,
+                    authorName: currentUserProfile.name,
+                    authorGrade: currentUserProfile.grade,
+                    authorAvatar: currentUserProfile.avatar || '🔬',
+                    tag: tag,
+                    title: title,
+                    content: content,
+                    createdAt: serverTimestamp(),
+                    readBy: [currentUserProfile.uid],
+                    replies: []
+                });
+
+                e.target.reset();
+                showToast('意見を投稿しました！', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('投稿に失敗しました。通信環境を確認してください。', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }
+        });
+
+        // --- 新規掲示板作成 ---
+        document.getElementById('create-board-btn').addEventListener('click', () => {
+            if (!currentUserProfile || currentUserProfile.status !== 'approved') return;
+            openModal('create-board-modal');
+        });
+
+        document.getElementById('create-board-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUserProfile || currentUserProfile.status !== 'approved') return;
+
+            const category = document.getElementById('new-board-category').value;
+            const title = document.getElementById('new-board-name').value.trim();
+            const description = document.getElementById('new-board-desc').value.trim();
+            const password = document.getElementById('new-board-password').value.trim();
+            const btn = document.getElementById('create-board-submit-btn');
+
+            btn.disabled = true;
+
+            try {
+                const docRef = await addDoc(collection(db, 'boards'), {
+                    title: title,
+                    category: category,
+                    description: description,
+                    password: password,
+                    creatorId: currentUserProfile.uid,
+                    creatorName: getFullDisplayName(currentUserProfile),
+                    isDefault: false,
+                    createdAt: serverTimestamp()
+                });
+
+                unlockedBoardIds.add(docRef.id);
+                currentBoardId = docRef.id;
+                e.target.reset();
+                closeModal('create-board-modal');
+                showToast(`新しい掲示板「${title}」を作成しました！`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('掲示板の作成に失敗しました。', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // --- 管理者による掲示板削除 ---
+        function handleDeleteBoard(board) {
+            if (currentUserProfile?.role !== 'admin') return;
+            showConfirm('掲示板の削除（管理者権限）', `掲示板「${board.title}」を削除しますか？不適切な利用があった場合に使用してください。`, async () => {
+                try {
+                    // 掲示板内の投稿もクリーンアップ削除
+                    const boardPosts = allPosts.filter(p => p.boardId === board.id);
+                    for (const p of boardPosts) {
+                        await deleteDoc(doc(db, 'posts', p.id));
+                    }
+                    await deleteDoc(doc(db, 'boards', board.id));
+                    showToast('掲示板を削除しました。', 'info');
+                } catch (error) {
+                    console.error(error);
+                    showToast('掲示板の削除に失敗しました。', 'error');
+                }
+            });
+        }
+
+        // --- 管理者パネル制御 ---
+        document.getElementById('admin-panel-btn').addEventListener('click', () => {
+            if (currentUserProfile?.role !== 'admin') return;
+            renderAdminLists();
+            openModal('admin-modal');
+        });
+
+        function switchAdminTab(tabName) {
+            activeAdminTab = tabName;
+            const tabs = ['pending', 'approved', 'deleted'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`admin-tab-${t}`);
+                const panel = document.getElementById(`admin-panel-${t}`);
+                if (t === tabName) {
+                    btn.className = 'px-4 py-2.5 text-xs font-bold rounded-t-xl bg-white text-indigo-700 border-t border-x border-slate-200 -mb-px flex items-center gap-1.5';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-2.5 text-xs font-medium rounded-t-xl text-slate-500 hover:text-slate-700 flex items-center gap-1.5';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        document.getElementById('admin-tab-pending').addEventListener('click', () => switchAdminTab('pending'));
+        document.getElementById('admin-tab-approved').addEventListener('click', () => switchAdminTab('approved'));
+        document.getElementById('admin-tab-deleted').addEventListener('click', () => switchAdminTab('deleted'));
+
+        function renderAdminLists() {
+            const pendingUsers = allUsers.filter(u => u.status === 'pending');
+            const approvedUsers = allUsers.filter(u => u.status === 'approved');
+            const deletedUsers = allUsers.filter(u => u.status === 'deleted');
+
+            document.getElementById('admin-tab-pending-count').textContent = pendingUsers.length;
+            document.getElementById('admin-tab-approved-count').textContent = approvedUsers.length;
+            document.getElementById('admin-tab-deleted-count').textContent = deletedUsers.length;
+
+            // 1. 承認待ち
+            const pendingPanel = document.getElementById('admin-panel-pending');
+            if (pendingUsers.length === 0) {
+                pendingPanel.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-4 rounded-xl text-center">現在、承認待ちのユーザーはいません。</p>`;
+            } else {
+                pendingPanel.innerHTML = pendingUsers.map(u => `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex-wrap">
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">${escapeHtml(getFullDisplayName(u))}</p>
+                            <p class="text-xs text-slate-500">${escapeHtml(u.email)} ・ 申請日: ${formatTimestamp(u.createdAt)}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" data-admin-action="approve" data-uid="${u.id}" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                                承認する
+                            </button>
+                            <button type="button" data-admin-action="delete" data-uid="${u.id}" class="px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-bold rounded-lg transition">
+                                拒否・削除
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 2. 承認済み
+            const approvedPanel = document.getElementById('admin-panel-approved');
+            approvedPanel.innerHTML = approvedUsers.map(u => `
+                <div class="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex-wrap">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center text-sm shrink-0">${escapeHtml(u.avatar || '🔬')}</span>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <span>${escapeHtml(getFullDisplayName(u))}</span>
+                                ${u.role === 'admin' ? '<span class="text-[10px] font-bold text-amber-700 px-1.5 py-0.5 bg-amber-100 rounded">管理者</span>' : ''}
+                            </p>
+                            <p class="text-xs text-slate-500">${escapeHtml(u.email)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        ${u.id !== currentUserProfile.uid ? `
+                            ${u.role !== 'admin' ? `
+                                <button type="button" data-admin-action="promote" data-uid="${u.id}" class="px-2.5 py-1 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition">
+                                    👑 管理者に任命
+                                </button>
+                            ` : `
+                                <button type="button" data-admin-action="demote" data-uid="${u.id}" class="px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-lg transition">
+                                    管理者解除
+                                </button>
+                            `}
+                            <button type="button" data-admin-action="delete" data-uid="${u.id}" class="px-2.5 py-1 text-xs text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                                除名・削除
+                            </button>
+                        ` : '<span class="text-xs font-bold text-indigo-600 px-2 py-1 bg-indigo-50 rounded-lg">あなた（ログイン中）</span>'}
+                    </div>
+                </div>
+            `).join('');
+
+            // 3. 削除済み
+            const deletedPanel = document.getElementById('admin-panel-deleted');
+            if (deletedUsers.length === 0) {
+                deletedPanel.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-4 rounded-xl text-center">削除済みのアカウントはありません。</p>`;
+            } else {
+                deletedPanel.innerHTML = deletedUsers.map(u => `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-red-50/60 border border-red-200 flex-wrap">
+                        <div>
+                            <p class="text-sm font-bold text-red-900">${escapeHtml(getFullDisplayName(u))}</p>
+                            <p class="text-xs text-red-600">${escapeHtml(u.email)}</p>
+                        </div>
+                        <button type="button" data-admin-action="restore" data-uid="${u.id}" class="px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition">
+                            誤削除を復元（承認）
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // ボタンイベント一括設定
+            document.querySelectorAll('[data-admin-action]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const action = btn.getAttribute('data-admin-action');
+                    const targetUid = btn.getAttribute('data-uid');
+                    const targetUser = allUsers.find(u => u.id === targetUid);
+                    if (!targetUser) return;
+
+                    if (action === 'approve' || action === 'restore') {
+                        await updateDoc(doc(db, 'users', targetUid), { status: 'approved' });
+                        showToast(`${getFullDisplayName(targetUser)} さんを部員として承認しました！`, 'success');
+                    } else if (action === 'delete') {
+                        showConfirm('アカウントの削除・排除', `${getFullDisplayName(targetUser)} さんのアカウントを削除状態にしますか？本人の画面に削除通知が表示されます。`, async () => {
+                            await updateDoc(doc(db, 'users', targetUid), { status: 'deleted', role: 'member' });
+                            showToast('アカウントを削除・排除しました。', 'info');
+                        });
+                    } else if (action === 'promote') {
+                        showConfirm('管理者権限の付与', `${getFullDisplayName(targetUser)} さんを管理者に任命しますか？`, async () => {
+                            await updateDoc(doc(db, 'users', targetUid), { role: 'admin' });
+                            showToast(`${getFullDisplayName(targetUser)} さんを管理者に任命しました！`, 'success');
+                        });
+                    } else if (action === 'demote') {
+                        showConfirm('管理者権限の解除', `${getFullDisplayName(targetUser)} さんの管理者権限を解除しますか？`, async () => {
+                            await updateDoc(doc(db, 'users', targetUid), { role: 'member' });
+                            showToast('管理者権限を解除しました。', 'info');
+                        });
+                    }
+                });
+            });
+        }
+
+        // --- アカウント設定モーダル ---
+        function openAccountSettings() {
+            if (!currentUserProfile) return;
+
+            const currentEmoji = currentUserProfile.avatar || '🔬';
+            document.getElementById('edit-avatar').value = currentEmoji;
+            document.getElementById('account-avatar-preview').textContent = currentEmoji;
+
+            const picker = document.getElementById('avatar-picker');
+            picker.innerHTML = AVATAR_EMOJIS.map(emoji => {
+                const isSelected = emoji === currentEmoji;
+                return `
+                    <button type="button" data-pick-emoji="${emoji}"
+                        class="h-10 rounded-xl flex items-center justify-center text-lg transition border-2 ${isSelected ? 'border-indigo-600 bg-indigo-50 scale-105 shadow-sm' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                        ${emoji}
+                    </button>
+                `;
+            }).join('');
+
+            picker.querySelectorAll('[data-pick-emoji]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const selected = btn.getAttribute('data-pick-emoji');
+                    document.getElementById('edit-avatar').value = selected;
+                    document.getElementById('account-avatar-preview').textContent = selected;
+                    picker.querySelectorAll('[data-pick-emoji]').forEach(b => {
+                        if (b.getAttribute('data-pick-emoji') === selected) {
+                            b.className = 'h-10 rounded-xl flex items-center justify-center text-lg transition border-2 border-indigo-600 bg-indigo-50 scale-105 shadow-sm';
+                        } else {
+                            b.className = 'h-10 rounded-xl flex items-center justify-center text-lg transition border-2 border-slate-200 bg-white hover:bg-slate-50';
+                        }
+                    });
+                });
+            });
+
+            document.getElementById('edit-grade').value = currentUserProfile.grade || '中学1年';
+            document.getElementById('edit-username').value = currentUserProfile.name || '';
+            document.getElementById('edit-email').value = currentUserProfile.email || '';
+            document.getElementById('edit-email-notify').checked = currentUserProfile.emailNotify !== false;
+
+            openModal('account-modal');
+        }
+
+        document.getElementById('open-account-btn').addEventListener('click', openAccountSettings);
+        document.getElementById('pending-account-btn').addEventListener('click', openAccountSettings);
+
+        document.getElementById('account-settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUserProfile) return;
+
+            const newAvatar = document.getElementById('edit-avatar').value;
+            const newGrade = document.getElementById('edit-grade').value;
+            const newName = document.getElementById('edit-username').value.trim();
+            const newNotify = document.getElementById('edit-email-notify').checked;
+            const btn = document.getElementById('save-account-btn');
+
+            if (!newName) return;
+            btn.disabled = true;
+
+            try {
+                await updateDoc(doc(db, 'users', currentUserProfile.uid), {
+                    avatar: newAvatar,
+                    grade: newGrade,
+                    name: newName,
+                    emailNotify: newNotify
+                });
+
+                closeModal('account-modal');
+                showToast('アカウント・通知設定を保存しました！', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('設定の保存に失敗しました。', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
